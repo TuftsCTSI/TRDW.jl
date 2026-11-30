@@ -1185,7 +1185,7 @@ function join_first
 end
 
 @funsql join_first(joinee, on; order_by, left = false, private = false) =
-    join_first(joinee; on = $on, order_by = $order_by, left = $left, private = $private)
+    join_first($joinee; on = $on, order_by = $order_by, left = $left, private = $private)
 
 @funsql join_first(joinee; on, order_by, left = false, private = false) = begin
     partition(order_by = [missing], name = _join_first_1)
