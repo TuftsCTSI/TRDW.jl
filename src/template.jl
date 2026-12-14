@@ -105,8 +105,51 @@ function NotebookHeader(TITLE=nothing)
          @htl("""<p>IRB Study # $(IRB). $timeframe</p>""")
    end)
    $(NotebookSidebar())
+   $(PlutoUserSettings())
   """)
 
+end
+
+# Adjust Pluto's user-level settings:
+#
+# - Disable autocomplete on typing
+#   - By default, writing a period replaces the word with something from the Julia namespace
+#   - Tab autocomplete is still available
+# - Disable AI editor features
+#   - This is already handled by our Makefile command
+# * Disable motivational stickers
+#
+# The page reloads once when a setting changes so that Pluto picks it up.
+# Static exports are left untouched.
+#
+# Pluto settings are stored in the browser's localStorage
+# A link to the settings page is found at the bottom of any live notebook.
+struct PlutoUserSettings
+end
+
+function Base.show(io::IO, ::MIME"text/html", ::PlutoUserSettings)
+    print(
+        io,
+        """
+        <script>
+          if (!window.pluto_disable_ui) {
+            const settings = {
+              "pluto_setting_MOTIVATIONAL_STICKERS": false,
+              "pluto_setting_CM_AUTOCOMPLETE_ON_TYPE": false,
+              "pluto_setting_AI_EDITOR_FEATURES": false,
+            }
+            let changed = false
+            for (const [key, value] of Object.entries(settings)) {
+              if (localStorage.getItem(key) !== JSON.stringify(value)) {
+                localStorage.setItem(key, JSON.stringify(value))
+                changed = true
+              }
+            }
+            if (changed) location.reload()
+          }
+        </script>
+        """,
+    )
 end
 
 struct NotebookSidebar
